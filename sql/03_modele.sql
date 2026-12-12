@@ -30,6 +30,7 @@ CREATE TABLE dw.editions (
 
 -- ===== FAITS =====
 CREATE TABLE dw.resultats (
+    resultat_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     athlete_id  INTEGER NOT NULL REFERENCES dw.athletes (athlete_id),
     noc         CHAR(3) NOT NULL REFERENCES dw.pays (noc),
     edition_id  INTEGER NOT NULL REFERENCES dw.editions (edition_id),
@@ -37,8 +38,7 @@ CREATE TABLE dw.resultats (
     age         INTEGER,
     taille      NUMERIC(5,1),
     poids       NUMERIC(5,1),
-    medaille    TEXT CHECK (medaille IN ('Gold', 'Silver', 'Bronze')),
-    PRIMARY KEY (athlete_id, edition_id, epreuve_id)
+    medaille    TEXT CHECK (medaille IN ('Gold', 'Silver', 'Bronze'))
 );
 
 -- ===== CHARGEMENT DES DIMENSIONS =====

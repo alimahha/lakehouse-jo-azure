@@ -63,3 +63,46 @@ from staging.athlete_events
 where season = 'Summer'
 group by year
 order by year;
+
+-- Le top 10 des pays par nombre de médailles, avec le nom du pays (et non plus le code). Une jointure.
+
+select p.nom, count(r.medaille) as nb_medaille
+from dw.resultats as r
+join dw.pays as p on r.noc = p.noc
+group by p.noc, p.nom
+order by nb_medaille DESC
+limit 10;
+
+-- Les médaillés d'or français aux JO d'été 2016 : nom de l'athlète, sport, épreuve. Il faut quatre tables : résultats, athlètes, éditions, épreuves.
+
+SELECT a.nom , e.sport, e.epreuve
+from dw.athletes as a
+join dw.resultats as r on a.athlete_id = r.athlete_id
+join dw.editions as ed on r.edition_id = ed.edition_id
+join dw.epreuves as e on r.epreuve_id = e.epreuve_id
+where r.noc = 'FRA' and ed.annee = 2016 and ed.saison = 'Summer' AND r.medaille = 'Gold';
+
+
+
+-- Les pays qui n'ont jamais gagné aucune médaille. Pars de dw.pays. Attention au piège n°1.
+
+SELECT p.noc, p.nom
+FROM dw.pays p
+WHERE NOT EXISTS (
+    SELECT 1 FROM dw.resultats r
+    WHERE r.noc = p.noc AND r.medaille IS NOT NULL
+)
+ORDER BY p.nom;
+
+-- Le rapprochement avec Wikidata : la table staging.wikidata_olympic contient 50 athlètes identifiés seulement par leur nom (athlete_label).
+
+-- a) combien de lignes après jointure ?
+SELECT COUNT(*) AS nb_lignes
+FROM staging.wikidata_olympic w
+JOIN dw.athletes a ON a.nom = w.athlete_label;
+
+-- b) quels noms ne trouvent aucune correspondance ?
+SELECT w.athlete_label
+FROM staging.wikidata_olympic w
+WHERE NOT EXISTS (SELECT 1 FROM dw.athletes a WHERE a.nom = w.athlete_label);
+
